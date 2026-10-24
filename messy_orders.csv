@@ -1,0 +1,9 @@
+order_id,customer,product,qty,price,date
+1001, ahmad ,laptop,1,$850.00,2026-10-01
+1002,SARA,Phone ,2,"$1,200.50",02/10/2026
+1003,lina,HEADPHONES,1,45,"Oct 3, 2026"
+1002,SARA,Phone ,2,"$1,200.50",02/10/2026
+1004,Omar,laptop,,850,2026-10-04
+1005, ahmad,Laptop,2,$850.00,05/10/2026
+1006,Huda,phone,1,600,not a date
+1007,Khaled,headphones,3,45,2026-10-07

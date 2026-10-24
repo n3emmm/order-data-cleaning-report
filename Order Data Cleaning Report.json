@@ -1,0 +1,257 @@
+{
+  "name": "Order Data Cleaning Report",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "5b6704f6-a5f4-442e-8ee4-10874349184f",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -384,
+        48
+      ],
+      "id": "b0237093-eb46-4ec8-9069-cd6f87843bcc",
+      "name": "Receive Summary",
+      "webhookId": "5b6704f6-a5f4-442e-8ee4-10874349184f"
+    },
+    {
+      "parameters": {
+        "chatId": "6522071846",
+        "text": "={{ \"📊 ملخص الطلبات\\nعدد الطلبات: \" + $json.body.total_orders + \"\\nالإيراد: \" + $json.body.total_revenue + \"\\nأكثر منتج مبيعاً: \" + $json.body.top_product + \"\\nمرفوضة: \" + $json.body.rejected_count }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -160,
+        240
+      ],
+      "id": "38c0025a-dbdc-47ab-85e3-afb0dd0c02f8",
+      "name": "Send Sales Summary",
+      "webhookId": "e11c97f1-cf26-4f2c-b12f-19a37ce84c15",
+      "credentials": {
+        "telegramApi": {
+          "id": "gIyHa65G6XxcrqTI",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1EjAxt1nYRGtDiFJptN59-qkPl9v_YeQF6nnqzsLVH_U",
+          "mode": "list",
+          "cachedResultName": "Daily Sales Summary",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EjAxt1nYRGtDiFJptN59-qkPl9v_YeQF6nnqzsLVH_U/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "summary",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EjAxt1nYRGtDiFJptN59-qkPl9v_YeQF6nnqzsLVH_U/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $now }}",
+            "total_orders": "={{ $json.body.total_orders }}",
+            "total_revenue": "={{ $json.body.total_revenue }}",
+            "rejected_count": "={{ $json.body.rejected_count }}",
+            "top_product": "={{ $json.body.top_product }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total_orders",
+              "displayName": "total_orders",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "total_revenue",
+              "displayName": "total_revenue",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "top_product",
+              "displayName": "top_product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "rejected_count",
+              "displayName": "rejected_count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -160,
+        -144
+      ],
+      "id": "d41f6a9b-8e27-4a85-bb43-728a068bb7fe",
+      "name": "Save Summary to Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5th1lGIGskrKPJ5B",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d1a1502b-1bd5-4608-832a-a3c21b8c37ec",
+              "leftValue": "={{ $json.body.rejected_count }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -160,
+        48
+      ],
+      "id": "ab9d2ade-e5fa-454a-94dc-025f3b8ba095",
+      "name": "Has Rejected Orders?"
+    },
+    {
+      "parameters": {
+        "chatId": "6522071846",
+        "text": "={{ \"⚠️ طلبات مرفوضة: \" + $json.body.rejected_count + \"\\n\" + $json.body.rejected.map(r => r.order_id + \": \" + r.reason).join(\"\\n\") }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        64,
+        48
+      ],
+      "id": "5fe30234-be5c-44f4-9678-f0d9e83e725d",
+      "name": "Alert Rejected Orders",
+      "webhookId": "790e7564-b588-469d-ad99-09ca32c04b83",
+      "credentials": {
+        "telegramApi": {
+          "id": "gIyHa65G6XxcrqTI",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive Summary": {
+      "main": [
+        [
+          {
+            "node": "Send Sales Summary",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Has Rejected Orders?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Save Summary to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Sales Summary": {
+      "main": [
+        []
+      ]
+    },
+    "Has Rejected Orders?": {
+      "main": [
+        [
+          {
+            "node": "Alert Rejected Orders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Rejected Orders": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Amman",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "617b62b5-858f-4e81-9cc0-51ef0cb6792b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cefcebe8e5faf19e2fe75b7cc9c10533ab2dbe2de81cf4e31383f519b13ae626"
+  },
+  "nodeGroups": [],
+  "id": "RH9BAgks8eKSRsXk",
+  "tags": []
+}
