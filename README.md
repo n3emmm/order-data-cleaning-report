@@ -1,8 +1,10 @@
-# Order Data Cleaning Report (Python + n8n)
+# Order data cleaning and reporting
 
-A Python script cleans a messy orders CSV file and sends a summary to an n8n workflow. The workflow saves the summary to Google Sheets, sends a sales summary to Telegram, and alerts you about rejected orders.
+A Python script cleans CSV order exports, removes duplicates and records why rows were rejected. Run it locally to produce a clean CSV and JSON summary. Configure the optional n8n webhook to log totals in Google Sheets and send Telegram alerts.
 
-![Workflow overview](workflow-screenshot.png)
+[Python script](clean_orders.py) · [Sample input](messy_orders.csv) · [Workflow JSON](Order%20Data%20Cleaning%20Report.json) · [Setup](#setup)
+
+![n8n routes a summary to Sheets and Telegram and branches for rejected orders](workflow-screenshot.png)
 
 ## What it does
 
@@ -13,7 +15,7 @@ A Python script cleans a messy orders CSV file and sends a summary to an n8n wor
 - Cleans prices (`$1,200.50` becomes `1200.5`) and dates (three formats become `YYYY-MM-DD`).
 - Removes duplicate orders and rejects invalid rows, with a clear reason for each (`quantity is empty`, `unknown date format: ...`, `duplicate order`).
 - Saves `clean_orders.csv` and `summary.json`.
-- Sends the summary to an n8n webhook.
+- Sends the summary only when `WEBHOOK_URL` is set.
 
 **n8n workflow**
 
